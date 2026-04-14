@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NJ FQHC Directory</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --primary: #1a5276;
+  --accent: #2e86c1;
+  --bg: #f4f6f8;
+  --card: #fff;
+  --shadow: 0 1px 3px rgba(0,0,0,.12);
+  --radius: 8px;
+  --badge-main: #27ae60;
+  --badge-satellite: #2e86c1;
+  --badge-school: #8e44ad;
+  --badge-mobile: #e67e22;
+}
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: #222;
+  line-height: 1.5;
+}
+header {
+  background: var(--primary);
+  color: #fff;
+  padding: 24px 20px 18px;
+  text-align: center;
+}
+header h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+header p {
+  margin: 0;
+  font-size: .8rem;
+  opacity: .85;
+}
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  background: #fff;
+  border-bottom: 2px solid #e0e0e0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+nav button {
+  background: none;
+  border: none;
+  padding: 12px 20px;
+  font-size: .95rem;
+  cursor: pointer;
+  color: #555;
+  border-bottom: 3px solid transparent;
+  font-weight: 500;
+  transition: color .15s, border-color .15s;
+}
+nav button:hover { color: var(--accent); }
+nav button.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  font-weight: 600;
+}
+.container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+
+/* Filters */
+.filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.filters input, .filters select {
+  padding: 10px 14px;
+  border: 1px solid #ccc;
+  border-radius: var(--radius);
+  font-size: .9rem;
+  background: #fff;
+}
+.filters input {
+  flex: 1 1 250px;
+  min-width: 0;
+}
+.filters select {
+  flex: 0 0 auto;
+  min-width: 150px;
+}
+.results-count {
+  font-size: .85rem;
+  color: #666;
+  margin-bottom: 12px;
+}
+
+/* Cards grid */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px;
+}
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.card h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--primary);
+  line-height: 1.3;
+}
+.badge {
+  display: inline-block;
+  font-size: .7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  color: #fff;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge-main { background: var(--badge-main); }
+.badge-satellite { background: var(--badge-satellite); }
+.badge-school { background: var(--badge-school); }
+.badge-mobile { background: var(--badge-mobile); }
+.card .org {
+  font-size: .85rem;
+  color: #555;
+  font-weight: 500;
+}
+.card .meta {
+  font-size: .82rem;
+  color: #444;
+}
+.card .meta a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.card .meta a:hover { text-decoration: underline; }
+.card .services {
+  font-size: .8rem;
+  color: #666;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid #eee;
+}
+.county-divider {
+  grid-column: 1 / -1;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--primary);
+  padding: 10px 0 2px;
+  border-bottom: 2px solid var(--primary);
+  margin-top: 6px;
+}
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .88rem;
+  background: #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+th, td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+th {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+}
+tr:hover td { background: #f9fbfd; }
+td a { color: var(--accent); text-decoration: none; }
+td a:hover { text-decoration: underline; }
+tfoot td {
+  font-weight: 700;
+  background: #eaf2f8;
+  border-top: 2px solid var(--primary);
+}
+
+.tab-section { display: none; }
+.tab-section.active { display: block; }
+
+footer {
+  text-align: center;
+  padding: 20px;
+  font-size: .75rem;
+  color: #888;
+}
+
+.no-results {
+  text-align: center;
+  padding: 40px 20px;
+  color: #888;
+  font-size: 1rem;
+}
+
+@media (max-width: 768px) {
+  header h1 { font-size: 1.2rem; }
+  nav button { padding: 10px 12px; font-size: .85rem; }
+  .filters input, .filters select { flex: 1 1 100%; }
+  .cards { grid-template-columns: 1fr; }
+  th, td { padding: 8px 10px; font-size: .82rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>New Jersey FQHC Directory</h1>
+  <p>Federally Qualified Health Centers &mdash; All Sites, Parent Organizations &amp; County Summary</p>
+</header>
+
+<nav>
+  <button class="active" data-tab="sites">Sites Directory</button>
+  <button data-tab="orgs">Parent Organizations</button>
+  <button data-tab="summary">County Summary</button>
+</nav>
+
+<div class="container">
+
+  <!-- SITES TAB -->
+  <section id="sites" class="tab-section active">
+    <div class="filters">
+      <input type="text" id="search" placeholder="Search name, organization, address, or services…">
+      <select id="county-filter"><option value="">All Counties</option></select>
+      <select id="type-filter"><option value="">All Site Types</option></select>
+    </div>
+    <div class="results-count" id="results-count"></div>
+    <div class="cards" id="sites-list"></div>
+  </section>
+
+  <!-- ORGS TAB -->
+  <section id="orgs" class="tab-section">
+    <div class="table-wrap">
+      <table id="orgs-table">
+        <thead>
+          <tr><th>#</th><th>Organization</th><th>CEO / Executive Director</th><th>Address</th><th>Phone</th><th>Website</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SUMMARY TAB -->
+  <section id="summary" class="tab-section">
+    <div class="table-wrap">
+      <table id="summary-table">
+        <thead>
+          <tr><th>County</th><th>Main Sites</th><th>Satellites</th><th>School-Based</th><th>Mobile</th><th>Total</th></tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot><tr></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Sources: NJ Dept. of Health (Aug 2025), HRSA, NJPCA, EndMedDebtNJ. Updated April 2026.
+</footer>
+
+<script>
+const SITES=[{"id": 1, "name": "AtlantiCare FQHC – Covenant House", "org": "AtlantiCare Health Services", "address": "929 Atlantic Ave., Atlantic City, NJ 08401", "phone": "609-572-8333", "website": "atlanticare.org", "type": "Satellite", "services": "Primary care, behavioral health", "county": "Atlantic"}, {"id": 2, "name": "AtlantiCare FQHC – Internal Medicine Specialty Clinic", "org": "AtlantiCare Health Services", "address": "1401 Atlantic Ave., Suite 2600, Atlantic City, NJ 08401", "phone": "609-441-2104", "website": "atlanticare.org", "type": "Satellite", "services": "Internal medicine specialty", "county": "Atlantic"}, {"id": 3, "name": "AtlantiCare FQHC – Wellness Center", "org": "AtlantiCare Health Services", "address": "1401 Atlantic Ave., Suite 1600, Atlantic City, NJ 08401", "phone": "609-572-8220", "website": "atlanticare.org", "type": "Satellite", "services": "Wellness services", "county": "Atlantic"}, {"id": 4, "name": "AtlantiCare FQHC – Adult Medicine Behavioral Health Clinic", "org": "AtlantiCare Health Services", "address": "1401 Atlantic Ave., Suite 2100, Atlantic City, NJ 08401", "phone": "609-441-2104", "website": "atlanticare.org", "type": "Satellite", "services": "Adult medicine, behavioral health", "county": "Atlantic"}, {"id": 5, "name": "AtlantiCare FQHC – Internal Medicine Residency Teaching Clinic", "org": "AtlantiCare Health Services", "address": "1401 Atlantic Ave., Suite 2800, Atlantic City, NJ 08401", "phone": "609-441-2104", "website": "atlanticare.org", "type": "Satellite", "services": "Internal medicine residency teaching", "county": "Atlantic"}, {"id": 6, "name": "AtlantiCare FQHC – Adult Medicine Clinic", "org": "AtlantiCare Health Services", "address": "1401 Atlantic Ave., Suite 2500, Atlantic City, NJ 08401", "phone": "609-572-6055", "website": "atlanticare.org", "type": "Satellite", "services": "Adult medicine", "county": "Atlantic"}, {"id": 7, "name": "AtlantiCare FQHC – Pediatric Clinic", "org": "AtlantiCare Health Services", "address": "7 S. Ohio Ave., Suite 3100, Atlantic City, NJ 08401", "phone": "609-572-8686", "website": "atlanticare.org", "type": "Satellite", "services": "Pediatrics", "county": "Atlantic"}, {"id": 8, "name": "AtlantiCare FQHC – Family Medicine Residency Clinic", "org": "AtlantiCare Health Services", "address": "7 S. Ohio Ave., Atlantic City, NJ 08401", "phone": "609-572-8800", "website": "atlanticare.org", "type": "Satellite", "services": "Family medicine residency", "county": "Atlantic"}, {"id": 9, "name": "AtlantiCare FQHC – Dental Clinic", "org": "AtlantiCare Health Services", "address": "7 S. Ohio Ave., Atlantic City, NJ 08401", "phone": "609-572-8666", "website": "atlanticare.org", "type": "Satellite", "services": "Dental services", "county": "Atlantic"}, {"id": 10, "name": "AtlantiCare FQHC – Infectious Disease Clinic", "org": "AtlantiCare Health Services", "address": "1401 Atlantic Ave., Suite 2200, Atlantic City, NJ 08401", "phone": "609-441-2104", "website": "atlanticare.org", "type": "Satellite", "services": "Infectious disease", "county": "Atlantic"}, {"id": 11, "name": "AtlantiCare FQHC – Senior Care", "org": "AtlantiCare Health Services", "address": "1401 Atlantic Ave., Suite 1400, Atlantic City, NJ 08401", "phone": "609-572-8333", "website": "atlanticare.org", "type": "Satellite", "services": "Senior/geriatric care", "county": "Atlantic"}, {"id": 12, "name": "AtlantiCare FQHC – Substance Use Disorder Clinic", "org": "AtlantiCare Health Services", "address": "1401 Atlantic Ave., Suite 2300, Atlantic City, NJ 08401", "phone": "609-572-6055", "website": "atlanticare.org", "type": "Satellite", "services": "Substance use disorder treatment", "county": "Atlantic"}, {"id": 13, "name": "SJFMC – Women and Children's Health Pavilion", "org": "Southern Jersey Family Medical Centers", "address": "1125 Atlantic Ave., Atlantic City, NJ 08401", "phone": "609-348-0066", "website": "sjfmc.org", "type": "Satellite", "services": "Women's health, pediatrics", "county": "Atlantic"}, {"id": 14, "name": "SJFMC – Atlantic City", "org": "Southern Jersey Family Medical Centers", "address": "1301 Atlantic Ave., Atlantic City, NJ 08401", "phone": "609-572-0000", "website": "sjfmc.org", "type": "Satellite", "services": "Primary care", "county": "Atlantic"}, {"id": 15, "name": "AtlantiCare FQHC – Primary Care and Infusion Center", "org": "AtlantiCare Health Services", "address": "2500 English Creek Ave., Suite 601, Egg Harbor Township, NJ 08234", "phone": "609-833-9925", "website": "atlanticare.org", "type": "Satellite", "services": "Primary care, infusion services", "county": "Atlantic"}, {"id": 16, "name": "SJFMC – Southern Jersey at English Creek", "org": "Southern Jersey Family Medical Centers", "address": "3003 English Creek Ave., Suite C6, Egg Harbor, NJ 08234", "phone": "609-567-0200", "website": "sjfmc.org", "type": "Satellite", "services": "Primary care", "county": "Atlantic"}, {"id": 17, "name": "AtlantiCare FQHC – Galloway", "org": "AtlantiCare Health Services", "address": "54 W. Jimmie Leeds Rd., Suite 8, Galloway, NJ 08205", "phone": "609-404-7300", "website": "atlanticare.org", "type": "Satellite", "services": "Primary care", "county": "Atlantic"}, {"id": 18, "name": "SJFMC – Hammonton", "org": "Southern Jersey Family Medical Centers", "address": "860 S. White Horse Pike, Hammonton, NJ 08037", "phone": "609-567-0434 x4215", "website": "sjfmc.org", "type": "Satellite", "services": "Primary care", "county": "Atlantic"}, {"id": 19, "name": "SJFMC – Merle Pavilion", "org": "Southern Jersey Family Medical Centers", "address": "932 S. Main St., Pleasantville, NJ 08232", "phone": "609-383-0880 x3315", "website": "sjfmc.org", "type": "Satellite", "services": "Primary care", "county": "Atlantic"}, {"id": 20, "name": "AtlantiCare FQHC – John Brooks Recovery Center Medical Clinic", "org": "AtlantiCare Health Services", "address": "660 Black Horse Pike, Pleasantville, NJ 08232", "phone": "609-833-4488", "website": "atlanticare.org", "type": "Satellite", "services": "Addiction treatment", "county": "Atlantic"}, {"id": 21, "name": "AtlantiCare FQHC at Atlantic City High School", "org": "AtlantiCare Health Services", "address": "1400 N. Albany Ave., Atlantic City, NJ 08401", "phone": "609-345-8336", "website": "atlanticare.org", "type": "School-Based", "services": "School-based primary & preventive care", "county": "Atlantic"}, {"id": 22, "name": "SJFMC – Mobile Medical Van (Atlantic County)", "org": "Southern Jersey Family Medical Centers", "address": "Hammonton, NJ 08037 (mobile routes)", "phone": "609-567-0434", "website": "sjfmc.org", "type": "Mobile", "services": "Mobile primary care van", "county": "Atlantic"}, {"id": 23, "name": "NHCAC Health Center at Englewood", "org": "North Hudson Community Action Corporation", "address": "197 S. Van Brunt St., Englewood, NJ 07631", "phone": "201-537-4442", "website": "nhcac.org", "type": "Satellite", "services": "Primary care, dental, behavioral health", "county": "Bergen"}, {"id": 24, "name": "NHCAC Health Center at Garfield", "org": "North Hudson Community Action Corporation", "address": "535 Midland Ave., Garfield, NJ 07026", "phone": "973-340-1156", "website": "nhcac.org", "type": "Satellite", "services": "Primary care", "county": "Bergen"}, {"id": 25, "name": "NHCAC Health Center at Hackensack", "org": "North Hudson Community Action Corporation", "address": "25 E. Salem St., Hackensack, NJ 07601", "phone": "201-498-9080", "website": "nhcac.org", "type": "Satellite", "services": "Primary care", "county": "Bergen"}, {"id": 26, "name": "SJFMC – Buttonwood", "org": "Southern Jersey Family Medical Centers", "address": "600 Pemberton-Browns Mills Rd., Pemberton, NJ 08068", "phone": "609-894-1100 x4515", "website": "sjfmc.org", "type": "Satellite", "services": "Primary care", "county": "Burlington"}, {"id": 27, "name": "SJFMC – Burlington City Health Center", "org": "Southern Jersey Family Medical Centers", "address": "651 High St., Burlington, NJ 08016", "phone": "609-386-0775 x7115", "website": "sjfmc.org", "type": "Satellite", "services": "Primary care", "county": "Burlington"}, {"id": 28, "name": "SJFMC – Mobile Medical Van – Dental (Burlington County)", "org": "Southern Jersey Family Medical Centers", "address": "Serving Burlington County (base: Pemberton, NJ 08068)", "phone": "609-894-1100", "website": "sjfmc.org", "type": "Mobile", "services": "Mobile dental services", "county": "Burlington"}, {"id": 29, "name": "CAMcare – North Health Center", "org": "CAMcare Health Corporation", "address": "N. 6th St. & Erie St., Camden, NJ 08102", "phone": "856-757-9180", "website": "camcare.net", "type": "Satellite", "services": "Primary care", "county": "Camden"}, {"id": 30, "name": "CAMcare – Gateway Health Center", "org": "CAMcare Health Corporation", "address": "817 Federal St., Camden, NJ 08103", "phone": "856-541-3270", "website": "camcare.net", "type": "Main Site", "services": "Primary care, admin HQ", "county": "Camden"}, {"id": 31, "name": "CAMcare – South Health Center", "org": "CAMcare Health Corporation", "address": "S. 8th St. & Carl Miller Blvd., Camden, NJ 08104", "phone": "856-541-4926", "website": "camcare.net", "type": "Satellite", "services": "Primary care", "county": "Camden"}, {"id": 32, "name": "CAMcare – East Health Center", "org": "CAMcare Health Corporation", "address": "2610 Federal St., Camden, NJ 08105", "phone": "856-635-0203", "website": "camcare.net", "type": "Satellite", "services": "Primary care", "county": "Camden"}, {"id": 33, "name": "CAMcare – Odessa Paulk-Jones Health Center", "org": "CAMcare Health Corporation", "address": "801 Ferry Ave., Camden, NJ 08104", "phone": "856-541-3270", "website": "camcare.net", "type": "Satellite", "services": "Primary care", "county": "Camden"}, {"id": 34, "name": "CAMcare – Riverview", "org": "CAMcare Health Corporation", "address": "130 Mickle Blvd., Camden, NJ 08103", "phone": "856-541-6359", "website": "camcare.net", "type": "Satellite", "services": "Primary care", "county": "Camden"}, {"id": 35, "name": "Osborn Family Health Center", "org": "Osborn Family Health Center", "address": "1601 Haddon Ave., Camden, NJ 08103", "phone": "856-757-3700", "website": "osbornfamilyhealthcenter.com", "type": "Main Site", "services": "Primary care, OB/GYN, pediatrics", "county": "Camden"}, {"id": 36, "name": "Volunteers of America Liberty Street Facility", "org": "Project H.O.P.E.", "address": "510 Liberty St., Camden, NJ 08104", "phone": "856-968-2320", "website": "projecthopecamden.org", "type": "Satellite", "services": "Primary care", "county": "Camden"}, {"id": 37, "name": "Project H.O.P.E. West Street Health Center", "org": "Project H.O.P.E.", "address": "519 West St., Camden, NJ 08103", "phone": "856-968-2320", "website": "projecthopecamden.org", "type": "Main Site", "services": "Primary care", "county": "Camden"}, {"id": 38, "name": "Cathedral Kitchen Satellite Site", "org": "Project H.O.P.E.", "address": "1514 Federal St., Camden, NJ 08105", "phone": "856-968-2320", "website": "projecthopecamden.org", "type": "Satellite", "services": "Primary care outreach", "county": "Camden"}, {"id": 39, "name": "CAMcare – Generations Health Center", "org": "CAMcare Health Corporation", "address": "121 White Horse Pike, Clementon, NJ 08021", "phone": "856-627-7701", "website": "camcare.net", "type": "Satellite", "services": "Primary care", "county": "Camden"}, {"id": 40, "name": "Project H.O.P.E. Mobile Health Van", "org": "Project H.O.P.E.", "address": "525 West St., Camden, NJ 08103 (mobile routes)", "phone": "856-968-2320", "website": "projecthopecamden.org", "type": "Mobile", "services": "Mobile primary care", "county": "Camden"}, {"id": 41, "name": "CompleteCare Medical & Dental Professionals – Wildwood", "org": "CompleteCare Health Network", "address": "3700 New Jersey Ave., Wildwood, NJ 08260", "phone": "856-451-4700", "website": "completecarenj.org", "type": "Satellite", "services": "Medical and dental", "county": "Cape May"}, {"id": 42, "name": "CompleteCare Adult & Specialty Medical Professionals", "org": "CompleteCare Health Network", "address": "30 N. Pearl St., Bridgeton, NJ 08302", "phone": "856-451-4700", "website": "completecarenj.org", "type": "Main Site", "services": "Adult medicine, specialty care", "county": "Cumberland"}, {"id": 43, "name": "CompleteCare Pediatric & Family Medical Professionals", "org": "CompleteCare Health Network", "address": "265 Irving Ave., Bridgeton, NJ 08302", "phone": "856-451-4700", "website": "completecarenj.org", "type": "Satellite", "services": "Pediatrics, family medicine", "county": "Cumberland"}, {"id": 44, "name": "CompleteCare Family Dental", "org": "CompleteCare Health Network", "address": "351 Irving Ave., Bridgeton, NJ 08302", "phone": "856-391-1124", "website": "completecarenj.org", "type": "Satellite", "services": "Dental services", "county": "Cumberland"}, {"id": 45, "name": "CompleteCare Medical & Dental Professionals – Millville", "org": "CompleteCare Health Network", "address": "530 High St. N., Millville, NJ 08332", "phone": "856-451-4700", "website": "completecarenj.org", "type": "Satellite", "services": "Medical and dental", "county": "Cumberland"}, {"id": 46, "name": "CompleteCare Women's Medical Professionals", "org": "CompleteCare Health Network", "address": "484 S. Brewster Rd., South Vineland, NJ 08361", "phone": "856-451-4700", "website": "completecarenj.org", "type": "Satellite", "services": "Women's health", "county": "Cumberland"}, {"id": 47, "name": "RiteCare at Vineland ShopRite", "org": "CompleteCare Health Network", "address": "1255 W. Landis Ave., Vineland, NJ 08360", "phone": "856-451-4700", "website": "completecarenj.org", "type": "Satellite", "services": "Retail clinic / primary care", "county": "Cumberland"}, {"id": 48, "name": "CompleteCare Vineland Health Campus", "org": "CompleteCare Health Network", "address": "785 W. Sherman Ave., Vineland, NJ 08360", "phone": "856-451-4700", "website": "completecarenj.org", "type": "Satellite", "services": "Comprehensive health campus", "county": "Cumberland"}, {"id": 49, "name": "Kids' Corner at Broad St. School (SBHC)", "org": "CompleteCare Health Network", "address": "251 W. Broad St., Bridgeton, NJ 08302", "phone": "856-451-4700", "website": "completecarenj.org", "type": "School-Based", "services": "School-based health center", "county": "Cumberland"}, {"id": 50, "name": "Colt Connection at Cumberland Regional HS (SBHC)", "org": "CompleteCare Health Network", "address": "65 Love Ln., Bridgeton, NJ 08302", "phone": "856-451-9400 x279", "website": "completecarenj.org", "type": "School-Based", "services": "School-based health center", "county": "Cumberland"}, {"id": 51, "name": "Teen Center at Bridgeton High School (SBHC)", "org": "CompleteCare Health Network", "address": "111 Northwest Ave., Bridgeton, NJ 08302", "phone": "856-451-4700", "website": "completecarenj.org", "type": "School-Based", "services": "School-based health center", "county": "Cumberland"}, {"id": 52, "name": "Kids' Center at Downe Twp. Elementary (SBHC)", "org": "CompleteCare Health Network", "address": "220 Main St. (Route 553), Newport, NJ 08345", "phone": "856-451-4700", "website": "completecarenj.org", "type": "School-Based", "services": "School-based health center", "county": "Cumberland"}, {"id": 53, "name": "Hallways to Health at Vineland HS (SBHC)", "org": "CompleteCare Health Network", "address": "3010 E. Chestnut Ave., Vineland, NJ 08361", "phone": "856-451-4700", "website": "completecarenj.org", "type": "School-Based", "services": "School-based health center", "county": "Cumberland"}, {"id": 54, "name": "CompleteCare Mobile Medical Unit (WOW)", "org": "CompleteCare Health Network", "address": "785 W. Sherman Ave., Vineland, NJ 08360 (mobile routes)", "phone": "856-451-4700", "website": "completecarenj.org", "type": "Mobile", "services": "Wellness on Wheels mobile unit", "county": "Cumberland"}, {"id": 55, "name": "East Orange Primary Care Center", "org": "Newark Community Health Centers", "address": "444 William St., East Orange, NJ 07017", "phone": "973-675-1900", "website": "nchcfqhc.org", "type": "Satellite", "services": "Primary care", "county": "Essex"}, {"id": 56, "name": "Irvington Community Health Center", "org": "Newark Community Health Centers", "address": "1150 Springfield Ave., Irvington, NJ 07111", "phone": "973-483-1300", "website": "nchcfqhc.org", "type": "Satellite", "services": "Primary care", "county": "Essex"}, {"id": 57, "name": "Ironbound Community Health Center (Hope & Esperanza)", "org": "Ironbound Community Health Center", "address": "788 Mount Prospect Ave., Newark, NJ 07104", "phone": "908-514-1895", "website": "hechealth.com", "type": "Main Site", "services": "Primary care, behavioral health", "county": "Essex"}, {"id": 58, "name": "Ironbound Medical and Dental Center", "org": "Newark Community Health Centers", "address": "92 Ferry St., Newark, NJ 07105", "phone": "973-483-1300", "website": "nchcfqhc.org", "type": "Satellite", "services": "Medical and dental", "county": "Essex"}, {"id": 59, "name": "Ironbound Community Health Center – Outreach Site", "org": "Ironbound Community Health Center", "address": "255 Lafayette St., Newark, NJ 07105", "phone": "973-433-9773", "website": "hechealth.com", "type": "Satellite", "services": "Outreach services", "county": "Essex"}, {"id": 60, "name": "Mary Eliza Mahoney Health Center – University Ave.", "org": "Newark Dept. of Health", "address": "394 University Ave., Newark, NJ 07102", "phone": "800-734-7083", "website": "newarknj.gov", "type": "Main Site", "services": "Primary care", "county": "Essex"}, {"id": 61, "name": "Mary Eliza Mahoney Health Center – William St.", "org": "Newark Dept. of Health", "address": "110 William St., Newark, NJ 07102", "phone": "973-733-7600", "website": "newarknj.gov", "type": "Satellite", "services": "Primary care", "county": "Essex"}, {"id": 62, "name": "Newark Community Health Centers – Ludlow St.", "org": "Newark Community Health Centers", "address": "101 Ludlow St., Newark, NJ 07114", "phone": "973-565-0355", "website": "nchcfqhc.org", "type": "Satellite", "services": "Primary care", "county": "Essex"}, {"id": 63, "name": "Newark Community Health Centers – 751 Broadway", "org": "Newark Community Health Centers", "address": "751 Broadway, Newark, NJ 07104", "phone": "973-483-1300", "website": "nchcfqhc.org", "type": "Satellite", "services": "Primary care", "county": "Essex"}, {"id": 64, "name": "Newark Community Health Centers – 741 Broadway", "org": "Newark Community Health Centers", "address": "741 Broadway, Newark, NJ 07104", "phone": "973-483-1300", "website": "nchcfqhc.org", "type": "Main Site", "services": "Primary care, admin HQ", "county": "Essex"}, {"id": 65, "name": "Saint James Health, Inc.", "org": "Saint James Health", "address": "228 Lafayette St., Newark, NJ 07105", "phone": "973-789-8111", "website": "saintjameshealth.com", "type": "Main Site", "services": "Primary care", "county": "Essex"}, {"id": 66, "name": "Saint James Health West", "org": "Saint James Health", "address": "332 S. 8th St., Newark, NJ 07103", "phone": "973-789-8111", "website": "saintjameshealth.com", "type": "Satellite", "services": "Primary care", "county": "Essex"}, {"id": 67, "name": "Saint James Health South Ward Wellness Center", "org": "Saint James Health", "address": "491 Clinton Ave., Newark, NJ 07108", "phone": "973-789-8111", "website": "saintjameshealth.com", "type": "Satellite", "services": "Wellness center", "county": "Essex"}, {"id": 68, "name": "Orange Community Health Center", "org": "Newark Community Health Centers", "address": "37 N. Day St., Orange, NJ 07050", "phone": "973-365-2611", "website": "nchcfqhc.org", "type": "Satellite", "services": "Primary care", "county": "Essex"}, {"id": 69, "name": "Zufall Health Center West Orange", "org": "Zufall Health Center", "address": "49 Mount Pleasant Ave., West Orange, NJ 07052", "phone": "973-325-2266", "website": "zufallhealth.org", "type": "Satellite", "services": "Primary care", "county": "Essex"}, {"id": 70, "name": "CJMC – Shabazz High School (SBHC)", "org": "Central Jersey Medical Center", "address": "80 Johnson Ave., Newark, NJ 07108", "phone": "973-623-8592", "website": "cjmc.us", "type": "School-Based", "services": "School-based health center", "county": "Essex"}, {"id": 71, "name": "CJMC – Central High School (SBHC)", "org": "Central Jersey Medical Center", "address": "246 18th Ave., Newark, NJ 07108", "phone": "973-679-7709", "website": "cjmc.us", "type": "School-Based", "services": "School-based health center", "county": "Essex"}, {"id": 72, "name": "CJMC – Quitman Street Community School (SBHC)", "org": "Central Jersey Medical Center", "address": "21 Quitman St., Newark, NJ 07103", "phone": "973-824-2097", "website": "cjmc.us", "type": "School-Based", "services": "School-based health center", "county": "Essex"}, {"id": 73, "name": "CJMC – Dr. MLK Elementary / 13th Ave. (SBHC)", "org": "Central Jersey Medical Center", "address": "359 13th Ave., Newark, NJ 07103", "phone": "973-679-7709", "website": "cjmc.us", "type": "School-Based", "services": "School-based health center", "county": "Essex"}, {"id": 74, "name": "CJMC – Park Elementary (SBHC)", "org": "Central Jersey Medical Center", "address": "120 Manchester Pl., Newark, NJ 07104", "phone": "732-376-6659", "website": "cjmc.us", "type": "School-Based", "services": "School-based health center", "county": "Essex"}, {"id": 75, "name": "Mary Eliza Mahoney HC at Speedway Ave. Elementary (SBHC)", "org": "Newark Dept. of Health", "address": "701 S. Orange Ave., Newark, NJ 07106", "phone": "973-645-4970", "website": "newarknj.gov", "type": "School-Based", "services": "School-based health center", "county": "Essex"}, {"id": 76, "name": "Saint James Health – East Side HS (SBHC)", "org": "Saint James Health", "address": "69 Pulaski St., Newark, NJ 07105", "phone": "973-789-8111", "website": "saintjameshealth.com", "type": "School-Based", "services": "School-based health center", "county": "Essex"}, {"id": 77, "name": "Mary Eliza Mahoney HC – Mobile Medical Unit", "org": "Newark Dept. of Health", "address": "394 University Ave., Newark, NJ 07102 (mobile routes)", "phone": "973-733-5300", "website": "newarknj.gov", "type": "Mobile", "services": "Mobile medical unit", "county": "Essex"}, {"id": 78, "name": "Newark Community Health Centers – Mobile Unit", "org": "Newark Community Health Centers", "address": "741 Broadway, Newark, NJ 07104 (mobile routes)", "phone": "973-483-1300", "website": "nchcfqhc.org", "type": "Mobile", "services": "Mobile primary care", "county": "Essex"}, {"id": 79, "name": "Zufall – Highlands Health Van (Essex)", "org": "Zufall Health Center", "address": "Mobile — serving Essex & other counties", "phone": "973-328-3344", "website": "zufallhealth.org", "type": "Mobile", "services": "Mobile health van", "county": "Essex"}, {"id": 80, "name": "CompleteCare Dental Professionals – Glassboro", "org": "CompleteCare Health Network", "address": "335 Delsea Dr. N., Glassboro, NJ 08028", "phone": "856-451-4700", "website": "completecarenj.org", "type": "Satellite", "services": "Dental services", "county": "Gloucester"}, {"id": 81, "name": "CAMcare – Paulsboro Health Center", "org": "CAMcare Health Corporation", "address": "1315 N. Delaware St., Paulsboro, NJ 08066", "phone": "856-541-3270", "website": "camcare.net", "type": "Satellite", "services": "Primary care", "county": "Gloucester"}, {"id": 82, "name": "CompleteCare Medical Professionals – Pitman", "org": "CompleteCare Health Network", "address": "717 Delsea Dr., Pitman, NJ 08071", "phone": "856-451-4700", "website": "completecarenj.org", "type": "Satellite", "services": "Medical services", "county": "Gloucester"}, {"id": 83, "name": "Men & Family Health Professionals – Williamstown", "org": "CompleteCare Health Network", "address": "711 Marsha Ave., Williamstown, NJ 08094", "phone": "856-451-4700", "website": "completecarenj.org", "type": "Satellite", "services": "Men's and family health", "county": "Gloucester"}, {"id": 84, "name": "CompleteCare Family Medicine Center – Woodbury", "org": "CompleteCare Health Network", "address": "75 W. Red Bank Ave., Woodbury, NJ 08096", "phone": "856-451-4700", "website": "completecarenj.org", "type": "Satellite", "services": "Family medicine", "county": "Gloucester"}, {"id": 85, "name": "NHCAC – Harrison Health Center", "org": "North Hudson Community Action Corporation", "address": "326 Harrison Ave., Harrison, NJ 07029", "phone": "862-229-1160", "website": "nhcac.org", "type": "Satellite", "services": "Primary care", "county": "Hudson"}, {"id": 86, "name": "Alliance Community Healthcare", "org": "Alliance Community Healthcare", "address": "115 Christopher Columbus Dr., Jersey City, NJ 07302", "phone": "201-830-1620", "website": "alliancech.org", "type": "Main Site", "services": "Primary care, dental, behavioral health", "county": "Hudson"}, {"id": 87, "name": "Metropolitan Family Health Network", "org": "Metropolitan Family Health Network", "address": "935 Garfield Ave., Jersey City, NJ 07304", "phone": "201-478-5802", "website": "metropolitanfhn.com", "type": "Main Site", "services": "Primary care, dental, OB/GYN", "county": "Hudson"}, {"id": 88, "name": "NHCAC Health Center at Jersey City", "org": "North Hudson Community Action Corporation", "address": "324 Palisade Ave., Jersey City, NJ 07307", "phone": "201-459-8888", "website": "nhcac.org", "type": "Satellite", "services": "Primary care", "county": "Hudson"}, {"id": 89, "name": "NHCAC at Secaucus", "org": "North Hudson Community Action Corporation", "address": "55 Meadowlands Pkwy., Secaucus, NJ 07094", "phone": "201-210-0100", "website": "nhcac.org", "type": "Satellite", "services": "Primary care", "county": "Hudson"}, {"id": 90, "name": "NHCAC Health Center at Union City", "org": "North Hudson Community Action Corporation", "address": "714 31st St., Union City, NJ 07087", "phone": "201-863-7077", "website": "nhcac.org", "type": "Satellite", "services": "Primary care", "county": "Hudson"}, {"id": 91, "name": "Metropolitan Family Health Network at West New York", "org": "Metropolitan Family Health Network", "address": "5300 Bergenline Ave., West New York, NJ 07093", "phone": "201-478-5800", "website": "metropolitanfhn.com", "type": "Satellite", "services": "Primary care", "county": "Hudson"}, {"id": 92, "name": "NHCAC Health Center at West New York", "org": "North Hudson Community Action Corporation", "address": "5301 Broadway, West New York, NJ 07093", "phone": "201-866-9320", "website": "nhcac.org", "type": "Main Site", "services": "Primary care, dental, admin HQ", "county": "Hudson"}, {"id": 93, "name": "NHCAC at Union City High School (SBHC)", "org": "North Hudson Community Action Corporation", "address": "2500 Kennedy Blvd., Union City, NJ 07087", "phone": "201-538-7888", "website": "nhcac.org", "type": "School-Based", "services": "School-based health center", "county": "Hudson"}, {"id": 94, "name": "Zufall Healthy Smile Center – Flemington", "org": "Zufall Health Center", "address": "361 State Route 31, Bldg. C, Flemington, NJ 08822", "phone": "973-328-9100", "website": "zufallhealth.org", "type": "Satellite", "services": "Dental services", "county": "Hunterdon"}, {"id": 95, "name": "Zufall – Highlands Health Van (Hunterdon)", "org": "Zufall Health Center", "address": "Mobile — serving Hunterdon County", "phone": "973-328-3344", "website": "zufallhealth.org", "type": "Mobile", "services": "Mobile health van", "county": "Hunterdon"}, {"id": 96, "name": "Henry J. Austin HC – All Access Mental Health (Princeton)", "org": "Henry J. Austin Health Center", "address": "819 Alexander Rd., Princeton, NJ 08540", "phone": "609-278-5900", "website": "henryjaustin.org", "type": "Satellite", "services": "Mental/behavioral health", "county": "Mercer"}, {"id": 97, "name": "Henry J. Austin HC – Warren (Main)", "org": "Henry J. Austin Health Center", "address": "321 N. Warren St., Trenton, NJ 08618", "phone": "609-278-5900", "website": "henryjaustin.org", "type": "Main Site", "services": "Primary care, dental, admin HQ", "county": "Mercer"}, {"id": 98, "name": "Henry J. Austin HC – Chambers", "org": "Henry J. Austin Health Center", "address": "317 Chambers St., Trenton, NJ 08609", "phone": "609-392-2635", "website": "henryjaustin.org", "type": "Satellite", "services": "Primary care", "county": "Mercer"}, {"id": 99, "name": "Henry J. Austin HC – Ewing", "org": "Henry J. Austin Health Center", "address": "112 Ewing St., Trenton, NJ 08609", "phone": "609-278-5937", "website": "henryjaustin.org", "type": "Satellite", "services": "Primary care", "county": "Mercer"}, {"id": 100, "name": "Henry J. Austin HC – Bellevue", "org": "Henry J. Austin Health Center", "address": "433 Bellevue Ave., Trenton, NJ 08618", "phone": "609-989-3599", "website": "henryjaustin.org", "type": "Satellite", "services": "Primary care", "county": "Mercer"}, {"id": 101, "name": "Henry J. Austin HC – Rescue Mission of Trenton", "org": "Henry J. Austin Health Center", "address": "98 Carroll St., Trenton, NJ 08609", "phone": "609-278-5900", "website": "henryjaustin.org", "type": "Satellite", "services": "Primary care for homeless/shelter", "county": "Mercer"}, {"id": 102, "name": "Henry J. Austin HC at Oaks Integrated Care", "org": "Henry J. Austin Health Center", "address": "314 E. State St., Trenton, NJ 08608", "phone": "609-278-5900", "website": "henryjaustin.org", "type": "Satellite", "services": "Behavioral health integration", "county": "Mercer"}, {"id": 103, "name": "Henry J. Austin HC at Catholic Charities", "org": "Henry J. Austin Health Center", "address": "10 Southard St., Trenton, NJ 08609", "phone": "609-278-5900", "website": "henryjaustin.org", "type": "Satellite", "services": "Primary care outreach", "county": "Mercer"}, {"id": 104, "name": "Henry J. Austin HC – Nottingham", "org": "Henry J. Austin Health Center", "address": "1931 Nottingham Way, Bldg. 1931, Trenton, NJ 08619", "phone": "609-278-5900", "website": "henryjaustin.org", "type": "Satellite", "services": "Primary care", "county": "Mercer"}, {"id": 105, "name": "Henry J. Austin HC at Gregory Elementary (SBHC)", "org": "Henry J. Austin Health Center", "address": "500 Rutherford Ave., Trenton, NJ 08618", "phone": "609-656-4740", "website": "henryjaustin.org", "type": "School-Based", "services": "School-based health center", "county": "Mercer"}, {"id": 106, "name": "Henry J. Austin HC at PJ Hill Elementary (SBHC)", "org": "Henry J. Austin Health Center", "address": "1010 E. State St., Trenton, NJ 08609", "phone": "609-656-4980", "website": "henryjaustin.org", "type": "School-Based", "services": "School-based health center", "county": "Mercer"}, {"id": 107, "name": "Henry J. Austin HC – Mobile Health Unit", "org": "Henry J. Austin Health Center", "address": "218 N. Broad St., Trenton, NJ 08608 (mobile routes)", "phone": "609-278-5900", "website": "henryjaustin.org", "type": "Mobile", "services": "Mobile health unit", "county": "Mercer"}, {"id": 108, "name": "Central Jersey Medical Center – Carteret", "org": "Central Jersey Medical Center", "address": "1540 Roosevelt Ave., Carteret, NJ 07008", "phone": "732-376-6650", "website": "cjmc.us", "type": "Satellite", "services": "Primary care", "county": "Middlesex"}, {"id": 109, "name": "JRF Community Health Center – Edison", "org": "Jewish Renaissance Foundation", "address": "1931 Oak Tree Rd., Edison, NJ 08820", "phone": "732-482-9600", "website": "jrfnj.org", "type": "Main Site", "services": "Primary care, dental", "county": "Middlesex"}, {"id": 110, "name": "Eric B. Chandler HC – George St.", "org": "Eric B. Chandler Health Center (Rutgers RWJ)", "address": "277 George St., New Brunswick, NJ 08901", "phone": "732-235-6700", "website": "rjwms.rutgers.edu/eric-b-chandler-health-center", "type": "Main Site", "services": "Primary care, dental, OB/GYN, pediatrics", "county": "Middlesex"}, {"id": 111, "name": "Eric B. Chandler HC – Somerset St.", "org": "Eric B. Chandler Health Center (Rutgers RWJ)", "address": "1000 Somerset St., New Brunswick, NJ 08901", "phone": "732-235-7435", "website": "rjwms.rutgers.edu/eric-b-chandler-health-center", "type": "Satellite", "services": "Primary care", "county": "Middlesex"}, {"id": 112, "name": "Eric B. Chandler HC – Church St.", "org": "Eric B. Chandler Health Center (Rutgers RWJ)", "address": "123 Church St., New Brunswick, NJ 08901", "phone": "732-235-2052", "website": "rjwms.rutgers.edu/eric-b-chandler-health-center", "type": "Satellite", "services": "Primary care", "county": "Middlesex"}, {"id": 113, "name": "Central Jersey Medical Center – Perth Amboy", "org": "Central Jersey Medical Center", "address": "275 Hobart St., Perth Amboy, NJ 08861", "phone": "732-376-9333", "website": "cjmc.us", "type": "Main Site", "services": "Primary care, dental, admin HQ", "county": "Middlesex"}, {"id": 114, "name": "Zufall Health – Plainsboro", "org": "Zufall Health Center", "address": "1 Plainsboro Rd., Plainsboro, NJ 08536", "phone": "609-853-7600", "website": "zufallhealth.org", "type": "Satellite", "services": "Primary care", "county": "Middlesex"}, {"id": 115, "name": "JRF Community Health Center – Mobile Unit", "org": "Jewish Renaissance Foundation", "address": "1931 Oak Tree Rd., Edison, NJ 08820 (mobile routes)", "phone": "732-482-9600", "website": "jrfnj.org", "type": "Mobile", "services": "Mobile primary care", "county": "Middlesex"}, {"id": 116, "name": "CJMC Mobile Van 2", "org": "Central Jersey Medical Center", "address": "275 Hobart St., Perth Amboy, NJ 08861 (mobile routes)", "phone": "732-376-9333", "website": "cjmc.us", "type": "Mobile", "services": "Mobile medical van", "county": "Middlesex"}, {"id": 117, "name": "Community Health Center of Asbury Park (VNA CHC)", "org": "VNA of Central Jersey CHC", "address": "1301 Main St., Asbury Park, NJ 07712", "phone": "732-774-6333", "website": "vnachc.org", "type": "Main Site", "services": "Primary care, dental, behavioral health", "county": "Monmouth"}, {"id": 118, "name": "Freehold Family Health Center", "org": "VNA of Central Jersey CHC", "address": "597 Park Ave., Freehold, NJ 07728", "phone": "732-294-2540", "website": "vnachc.org", "type": "Satellite", "services": "Primary care", "county": "Monmouth"}, {"id": 119, "name": "Ocean Health Initiatives – Freehold", "org": "Ocean Health Initiatives", "address": "20 Jackson St., Freehold, NJ 07728", "phone": "732-363-6655", "website": "ohinj.org", "type": "Satellite", "services": "Primary care", "county": "Monmouth"}, {"id": 120, "name": "Keyport Primary Care Center", "org": "VNA of Central Jersey CHC", "address": "35 Broad St., Keyport, NJ 07735", "phone": "732-888-4149", "website": "vnachc.org", "type": "Satellite", "services": "Primary care", "county": "Monmouth"}, {"id": 121, "name": "Monmouth Family Health Center", "org": "Monmouth Family Health Center", "address": "270 Broadway, Long Branch, NJ 07740", "phone": "732-923-7145", "website": "mfhcnj.org", "type": "Main Site", "services": "Primary care, pediatrics", "county": "Monmouth"}, {"id": 122, "name": "Monmouth Family HC – OB/GYN Women's Health", "org": "Monmouth Family Health Center", "address": "80 Pavilion Ave., Long Branch, NJ 07740", "phone": "732-923-7145", "website": "mfhcnj.org", "type": "Satellite", "services": "OB/GYN, women's health", "county": "Monmouth"}, {"id": 123, "name": "Monmouth Family HC – Dental Program", "org": "Monmouth Family Health Center", "address": "335 Broadway, Long Branch, NJ 07740", "phone": "732-923-7145", "website": "mfhcnj.org", "type": "Satellite", "services": "Dental services", "county": "Monmouth"}, {"id": 124, "name": "Red Bank Community Health Center", "org": "VNA of Central Jersey CHC", "address": "66 Bridge Ave., Red Bank, NJ 07701", "phone": "732-219-6620", "website": "vnachc.org", "type": "Satellite", "services": "Primary care", "county": "Monmouth"}, {"id": 125, "name": "Goodale Pharmacy (Zufall)", "org": "Zufall Health Center", "address": "16 N. Sussex St., Dover, NJ 07801", "phone": "973-366-0976", "website": "zufallhealth.org", "type": "Satellite", "services": "340B pharmacy", "county": "Morris"}, {"id": 126, "name": "Zufall Health Center – Dover (Main)", "org": "Zufall Health Center", "address": "18 W. Blackwell St., Dover, NJ 07801", "phone": "973-328-9100", "website": "zufallhealth.org", "type": "Main Site", "services": "Primary care, admin HQ", "county": "Morris"}, {"id": 127, "name": "Zufall Health Center – Dover Dental", "org": "Zufall Health Center", "address": "17 S. Warren St., Dover, NJ 07801", "phone": "973-328-3344", "website": "zufallhealth.org", "type": "Satellite", "services": "Dental services", "county": "Morris"}, {"id": 128, "name": "Zufall Health Center – Morristown", "org": "Zufall Health Center", "address": "4 Atno Ave., Morristown, NJ 07960", "phone": "973-267-0002", "website": "zufallhealth.org", "type": "Satellite", "services": "Primary care", "county": "Morris"}, {"id": 129, "name": "Zufall – Highlands Health Van (Morris)", "org": "Zufall Health Center", "address": "Mobile — serving Morris County", "phone": "973-328-3344", "website": "zufallhealth.org", "type": "Mobile", "services": "Mobile health van", "county": "Morris"}, {"id": 130, "name": "Zufall – Mobile Dental Van", "org": "Zufall Health Center", "address": "17 S. Warren St., Dover, NJ 07801 (mobile routes)", "phone": "973-328-3344", "website": "zufallhealth.org", "type": "Mobile", "services": "Mobile dental van", "county": "Morris"}, {"id": 131, "name": "Ocean Health Initiatives – Brick", "org": "Ocean Health Initiatives", "address": "1610 Route 88, Brick, NJ 08724", "phone": "732-363-6655", "website": "ohinj.org", "type": "Satellite", "services": "Primary care", "county": "Ocean"}, {"id": 132, "name": "CHEMED – Jackson (Coming Soon)", "org": "CHEMED Health Center", "address": "275 S. Hope Chapel Rd., Jackson, NJ 08527", "phone": "732-364-2144", "website": "chemedhealth.org", "type": "Satellite", "services": "Planned expansion", "county": "Ocean"}, {"id": 133, "name": "Ocean Health Initiatives – Manchester", "org": "Ocean Health Initiatives", "address": "686 Route 70, Lakehurst, NJ 08733", "phone": "732-363-6655", "website": "ohinj.org", "type": "Satellite", "services": "Primary care", "county": "Ocean"}, {"id": 134, "name": "CHEMED Health Center – Madison Ave.", "org": "CHEMED Health Center", "address": "1771 Madison Ave., Lakewood, NJ 08701", "phone": "732-364-2144", "website": "chemedhealth.org", "type": "Main Site", "services": "Primary care, dental, admin HQ", "county": "Ocean"}, {"id": 135, "name": "CHEMED Health Center – South Side", "org": "CHEMED Health Center", "address": "1171 River Ave., Lakewood, NJ 08701", "phone": "732-364-6666", "website": "chemedhealth.org", "type": "Satellite", "services": "Primary care", "county": "Ocean"}, {"id": 136, "name": "My Care (CHEMED)", "org": "CHEMED Health Center", "address": "485 Locust St., Lakewood, NJ 08701", "phone": "732-364-6666", "website": "chemedhealth.org", "type": "Satellite", "services": "Primary care", "county": "Ocean"}, {"id": 137, "name": "Ocean Health Initiatives – Lakewood", "org": "Ocean Health Initiatives", "address": "101 2nd St., Lakewood, NJ 08701", "phone": "732-363-6655", "website": "ohinj.org", "type": "Main Site", "services": "Primary care, dental, admin HQ", "county": "Ocean"}, {"id": 138, "name": "My Care – Westgate (CHEMED)", "org": "CHEMED Health Center", "address": "108 Hillside Blvd., Lakewood, NJ 08701", "phone": "732-364-2144", "website": "chemedhealth.org", "type": "Satellite", "services": "Primary care", "county": "Ocean"}, {"id": 139, "name": "Ocean Health Initiatives – Stafford Township", "org": "Ocean Health Initiatives", "address": "333 Haywood Rd., Manahawkin, NJ 08050", "phone": "609-489-0110", "website": "ohinj.org", "type": "Satellite", "services": "Primary care", "county": "Ocean"}, {"id": 140, "name": "Ocean Health Initiatives – Toms River", "org": "Ocean Health Initiatives", "address": "10 Stockton Dr., Toms River, NJ 08755", "phone": "732-363-6655", "website": "ohinj.org", "type": "Satellite", "services": "Primary care", "county": "Ocean"}, {"id": 141, "name": "Ocean Health Initiatives – Little Egg", "org": "Ocean Health Initiatives", "address": "798 County Road 539, Tuckerton, NJ 08087", "phone": "732-363-6655", "website": "ohinj.org", "type": "Satellite", "services": "Primary care", "county": "Ocean"}, {"id": 142, "name": "OHI – Clifton Ave. School Based HC (SBHC)", "org": "Ocean Health Initiatives", "address": "625 Clifton Ave., Lakewood, NJ 08701", "phone": "732-719-9015", "website": "ohinj.org", "type": "School-Based", "services": "School-based health center", "county": "Ocean"}, {"id": 143, "name": "OHI – Lakewood High School (SBHC)", "org": "Ocean Health Initiatives", "address": "855 Somerset Ave., Lakewood, NJ 08701", "phone": "732-363-6655", "website": "ohinj.org", "type": "School-Based", "services": "School-based health center", "county": "Ocean"}, {"id": 144, "name": "Ocean Health Initiatives – Mobile Medical Unit", "org": "Ocean Health Initiatives", "address": "101 2nd St., Lakewood, NJ 08701 (mobile routes)", "phone": "732-363-6655", "website": "ohinj.org", "type": "Mobile", "services": "Mobile medical unit", "county": "Ocean"}, {"id": 145, "name": "NHCAC at Passaic", "org": "North Hudson Community Action Corporation", "address": "220 Passaic St., Passaic, NJ 07055", "phone": "201-210-0100", "website": "nhcac.org", "type": "Satellite", "services": "Primary care", "county": "Passaic"}, {"id": 146, "name": "Paterson CHC – Broadway Clinic", "org": "Paterson Community Health Center", "address": "227 Broadway, Paterson, NJ 07501", "phone": "973-278-2600", "website": "patersonchc.com", "type": "Satellite", "services": "Primary care", "county": "Passaic"}, {"id": 147, "name": "Paterson Community Health Center", "org": "Paterson Community Health Center", "address": "32 Clinton St., Paterson, NJ 07522", "phone": "973-790-6594", "website": "patersonchc.com", "type": "Main Site", "services": "Primary care, dental, admin HQ", "county": "Passaic"}, {"id": 148, "name": "SJFMC – Salem Health Center", "org": "Southern Jersey Family Medical Centers", "address": "238 E. Broadway, Salem, NJ 08079", "phone": "856-935-7711 x6415", "website": "sjfmc.org", "type": "Satellite", "services": "Primary care", "county": "Salem"}, {"id": 149, "name": "Zufall Health Center – Bridgewater", "org": "Zufall Health Center", "address": "500 N. Bridge St., Bridgewater, NJ 08807", "phone": "973-328-3344", "website": "zufallhealth.org", "type": "Satellite", "services": "Primary care", "county": "Somerset"}, {"id": 150, "name": "Zufall Health Center – Somerville", "org": "Zufall Health Center", "address": "71 4th St., Somerville, NJ 08876", "phone": "908-526-2335", "website": "zufallhealth.org", "type": "Satellite", "services": "Primary care", "county": "Somerset"}, {"id": 151, "name": "Zufall SBHC at Hillcrest-Hamilton Schools (SBHC)", "org": "Zufall Health Center", "address": "500 Franklin Blvd., Somerset, NJ 08873", "phone": "973-328-3344", "website": "zufallhealth.org", "type": "School-Based", "services": "School-based health center", "county": "Somerset"}, {"id": 152, "name": "Zufall – Highlands Health Van (Somerset)", "org": "Zufall Health Center", "address": "Mobile — serving Somerset County", "phone": "973-328-3344", "website": "zufallhealth.org", "type": "Mobile", "services": "Mobile health van", "county": "Somerset"}, {"id": 153, "name": "Zufall Health Center – Sussex (Newton)", "org": "Zufall Health Center", "address": "238 Spring St., Newton, NJ 07860", "phone": "973-862-6650", "website": "zufallhealth.org", "type": "Satellite", "services": "Primary care", "county": "Sussex"}, {"id": 154, "name": "Zufall – Highlands Health Van (Sussex)", "org": "Zufall Health Center", "address": "Mobile — serving Sussex County", "phone": "973-328-3344", "website": "zufallhealth.org", "type": "Mobile", "services": "Mobile health van", "county": "Sussex"}, {"id": 155, "name": "Neighborhood Health Center – Elizabeth", "org": "Neighborhood Health Services Corp.", "address": "184 1st St., #2, Elizabeth, NJ 07206", "phone": "908-355-4459", "website": "nhscnj.org", "type": "Satellite", "services": "Primary care", "county": "Union"}, {"id": 156, "name": "Neighborhood Health Center – Plainfield (Main)", "org": "Neighborhood Health Services Corp.", "address": "1700 Myrtle Ave., Plainfield, NJ 07063", "phone": "908-753-6401", "website": "nhscnj.org", "type": "Main Site", "services": "Primary care, dental, admin HQ", "county": "Union"}, {"id": 157, "name": "Neighborhood Health Center – The Healthy Place", "org": "Neighborhood Health Services Corp.", "address": "427 Darrow Ave., Plainfield, NJ 07060", "phone": "908-731-4288", "website": "nhscnj.org", "type": "Satellite", "services": "Wellness / health education", "county": "Union"}, {"id": 158, "name": "Neighborhood Health Center – Cardinal", "org": "Neighborhood Health Services Corp.", "address": "950 Park Ave., Plainfield, NJ 07060", "phone": "908-754-5840", "website": "nhscnj.org", "type": "Satellite", "services": "Primary care", "county": "Union"}, {"id": 159, "name": "Zufall Health Center – Hackettstown", "org": "Zufall Health Center", "address": "117 Seber Rd., Bldg. 5, Hackettstown, NJ 07840", "phone": "908-452-5366", "website": "zufallhealth.org", "type": "Satellite", "services": "Primary care", "county": "Warren"}, {"id": 160, "name": "Star Community Health – Coventry", "org": "Star Community Health (St. Luke's)", "address": "755 Memorial Pkwy., Suite 300, Phillipsburg, NJ 08865", "phone": "908-847-3300", "website": "slhn.org", "type": "Main Site", "services": "Primary care", "county": "Warren"}, {"id": 161, "name": "Zufall – Highlands Health Van (Warren)", "org": "Zufall Health Center", "address": "Mobile — serving Warren County", "phone": "973-328-3344", "website": "zufallhealth.org", "type": "Mobile", "services": "Mobile health van", "county": "Warren"}];
+const COUNTIES=["Atlantic", "Bergen", "Burlington", "Camden", "Cape May", "Cumberland", "Essex", "Gloucester", "Hudson", "Hunterdon", "Mercer", "Middlesex", "Monmouth", "Morris", "Ocean", "Passaic", "Salem", "Somerset", "Sussex", "Union", "Warren"];
+const SITE_TYPES=["Main Site", "Mobile", "Satellite", "School-Based"];
+const ORGS=[{"id": 1, "name": "Alliance Community Healthcare, Inc.", "ceo": "Marilyn Cintron", "address": "115 Christopher Columbus Dr., Jersey City, NJ 07302", "phone": "(201) 451-6300", "website": "alliancech.org"}, {"id": 2, "name": "AtlantiCare Health Services", "ceo": "Sandra Festa", "address": "1401 Atlantic Ave., Suite 2600, Atlantic City, NJ 08401", "phone": "(844) 233-5149", "website": "atlanticare.org"}, {"id": 3, "name": "CAMcare Health Corporation", "ceo": "Duane D. Meyers", "address": "817 Federal St., Camden, NJ 08103", "phone": "(856) 583-2400", "website": "camcare.net"}, {"id": 4, "name": "Central Jersey Medical Center", "ceo": "John O'Leary", "address": "275 Hobart St., Perth Amboy, NJ 08861", "phone": "(732) 376-9333", "website": "cjmc.us"}, {"id": 5, "name": "CHEMED Health Center", "ceo": "Dr. Dovid Friedman", "address": "1771 Madison Ave., Lakewood, NJ 08701", "phone": "(732) 364-6666", "website": "chemedhealth.org"}, {"id": 6, "name": "CompleteCare Health Network", "ceo": "James Curtis Edwards", "address": "15 North Pearl St., Bridgeton, NJ 08302", "phone": "(856) 451-4700", "website": "completecarenj.org"}, {"id": 7, "name": "Eric B. Chandler Health Center (Rutgers RWJ)", "ceo": "Sandra Hill", "address": "277 George St., New Brunswick, NJ 08901", "phone": "(732) 235-6700", "website": "rjwms.rutgers.edu/eric-b-chandler-health-center"}, {"id": 8, "name": "Henry J. Austin Health Center, Inc.", "ceo": "Charles Davis", "address": "321 N. Warren St., Trenton, NJ 08618", "phone": "(609) 278-5900", "website": "henryjaustin.org"}, {"id": 9, "name": "Ironbound Community Health Center (HEC Health)", "ceo": "Nuris Rodriguez-Pabon", "address": "788 Mt. Prospect Ave., 2nd Fl., Newark, NJ 07104", "phone": "(973) 433-9773", "website": "hechealth.com"}, {"id": 10, "name": "Jewish Renaissance Foundation", "ceo": "Alexandria Massey", "address": "1090 King Georges Post Rd., Bldg 7, Ste 704, Edison, NJ 08837", "phone": "(732) 324-2114", "website": "jrfnj.org"}, {"id": 11, "name": "Mary Eliza Mahoney Health Center (Newark DOH)", "ceo": "Ketlen Alsbrook", "address": "110 William St., Newark, NJ 07102", "phone": "(973) 733-7600", "website": "newarknj.gov"}, {"id": 12, "name": "Metropolitan Family Health Network", "ceo": "Joan Dublin", "address": "935 Garfield Ave., Jersey City, NJ 07304", "phone": "(201) 478-5800", "website": "metropolitanfhn.com"}, {"id": 13, "name": "Monmouth Family Health Center", "ceo": "Paul McCloud", "address": "270 Broadway, Long Branch, NJ 07740", "phone": "(732) 923-7100", "website": "mfhcnj.org"}, {"id": 14, "name": "Neighborhood Health Services Corporation", "ceo": "Dr. Kerri Powell", "address": "1700-58 Myrtle Ave., Plainfield, NJ 07063", "phone": "(908) 753-6401", "website": "nhscnj.org"}, {"id": 15, "name": "Newark Community Health Centers, Inc.", "ceo": "Dr. Pamela Clarke", "address": "741 Broadway, Newark, NJ 07104", "phone": "(973) 483-1300", "website": "nchcfqhc.org"}, {"id": 16, "name": "North Hudson Community Action Corporation", "ceo": "David Selig", "address": "5301 Broadway, West New York, NJ 07093", "phone": "(201) 210-0200", "website": "nhcac.org"}, {"id": 17, "name": "Ocean Health Initiatives, Inc.", "ceo": "Dr. Theresa Berger", "address": "101 Second St., Lakewood, NJ 08701", "phone": "(732) 363-6655", "website": "ohinj.org"}, {"id": 18, "name": "Osborn Family Health Center", "ceo": "Sabrina E. Cannady", "address": "1601 Haddon Ave., Camden, NJ 08103", "phone": "(856) 757-3700", "website": "osbornfamilyhealthcenter.com"}, {"id": 19, "name": "Paterson Community Health Center", "ceo": "Bevan Baker", "address": "32 Clinton St., Paterson, NJ 07522", "phone": "(973) 790-6594", "website": "patersonchc.com"}, {"id": 20, "name": "Project H.O.P.E., Inc.", "ceo": "Geraldine Martinez", "address": "519-525 West St., Camden, NJ 08103", "phone": "(856) 968-2320", "website": "projecthopecamden.org"}, {"id": 21, "name": "Saint James Health, Inc.", "ceo": "Nicole Fields", "address": "228 Lafayette St., 2nd Fl., Newark, NJ 07105", "phone": "(973) 789-8111", "website": "saintjameshealth.com"}, {"id": 22, "name": "Southern Jersey Family Medical Centers", "ceo": "Linda Flake", "address": "1 Whitehorse Centre, Hammonton, NJ 08037", "phone": "(800) 486-0131", "website": "sjfmc.org"}, {"id": 23, "name": "Star Community Health – Coventry (St. Luke's)", "ceo": "Quynh Hicks", "address": "755 Memorial Pkwy., Bldg 300, Ste 300, Phillipsburg, NJ 08865", "phone": "(908) 847-3300", "website": "slhn.org"}, {"id": 24, "name": "VNA of Central Jersey Community Health Center", "ceo": "Sarina Brady", "address": "1301 Main St., Asbury Park, NJ 07712", "phone": "(732) 774-6333", "website": "vnachc.org"}, {"id": 25, "name": "Zufall Health Center", "ceo": "Frances Palm", "address": "18 Blackwell St., Dover, NJ 07801", "phone": "(973) 328-3344", "website": "zufallhealth.org"}];
+const SUMMARY=[{"county": "Atlantic", "main": 0, "satellite": 20, "school": 1, "mobile": 1, "total": 22}, {"county": "Bergen", "main": 0, "satellite": 3, "school": 0, "mobile": 0, "total": 3}, {"county": "Burlington", "main": 0, "satellite": 2, "school": 0, "mobile": 1, "total": 3}, {"county": "Camden", "main": 3, "satellite": 8, "school": 0, "mobile": 1, "total": 12}, {"county": "Cape May", "main": 0, "satellite": 1, "school": 0, "mobile": 0, "total": 1}, {"county": "Cumberland", "main": 1, "satellite": 6, "school": 5, "mobile": 1, "total": 13}, {"county": "Essex", "main": 4, "satellite": 11, "school": 7, "mobile": 3, "total": 25}, {"county": "Gloucester", "main": 0, "satellite": 5, "school": 0, "mobile": 0, "total": 5}, {"county": "Hudson", "main": 3, "satellite": 5, "school": 1, "mobile": 0, "total": 9}, {"county": "Hunterdon", "main": 0, "satellite": 1, "school": 0, "mobile": 1, "total": 2}, {"county": "Mercer", "main": 1, "satellite": 8, "school": 2, "mobile": 1, "total": 12}, {"county": "Middlesex", "main": 3, "satellite": 4, "school": 0, "mobile": 2, "total": 9}, {"county": "Monmouth", "main": 2, "satellite": 6, "school": 0, "mobile": 0, "total": 8}, {"county": "Morris", "main": 1, "satellite": 3, "school": 0, "mobile": 2, "total": 6}, {"county": "Ocean", "main": 2, "satellite": 9, "school": 2, "mobile": 1, "total": 14}, {"county": "Passaic", "main": 1, "satellite": 2, "school": 0, "mobile": 0, "total": 3}, {"county": "Salem", "main": 0, "satellite": 1, "school": 0, "mobile": 0, "total": 1}, {"county": "Somerset", "main": 0, "satellite": 2, "school": 1, "mobile": 1, "total": 4}, {"county": "Sussex", "main": 0, "satellite": 1, "school": 0, "mobile": 1, "total": 2}, {"county": "Union", "main": 1, "satellite": 3, "school": 0, "mobile": 0, "total": 4}, {"county": "Warren", "main": 1, "satellite": 1, "school": 0, "mobile": 1, "total": 3}];
+
+
+// esc() sanitizes text for safe HTML insertion using the browser's own
+// textContent -> innerHTML encoding.  This is a standard, XSS-safe pattern
+// for rendering trusted application data (sourced from a local spreadsheet,
+// not from arbitrary user input).
+function esc(s) {
+  var d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function phoneHref(p) {
+  var base = p.split(/\s*x/i)[0];
+  var digits = base.replace(/\D/g, "");
+  if (digits.length === 10) digits = "1" + digits;
+  return "tel:+" + digits;
+}
+
+function mapsHref(addr) {
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr);
+}
+
+function websiteHref(w) {
+  if (!w) return "";
+  if (!/^https?:\/\//i.test(w)) return "https://" + w;
+  return w;
+}
+
+function badgeClass(t) {
+  if (t === "Main Site") return "badge-main";
+  if (t === "Satellite") return "badge-satellite";
+  if (t === "School-Based") return "badge-school";
+  if (t === "Mobile") return "badge-mobile";
+  return "";
+}
+
+/* Tabs */
+document.querySelectorAll("nav button").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    document.querySelectorAll("nav button").forEach(function(b) { b.classList.remove("active"); });
+    document.querySelectorAll(".tab-section").forEach(function(s) { s.classList.remove("active"); });
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+  });
+});
+
+/* Populate filter dropdowns */
+var countySelect = document.getElementById("county-filter");
+COUNTIES.forEach(function(c) {
+  var o = document.createElement("option");
+  o.value = c;
+  o.textContent = c + " County";
+  countySelect.appendChild(o);
+});
+var typeSelect = document.getElementById("type-filter");
+SITE_TYPES.forEach(function(t) {
+  var o = document.createElement("option");
+  o.value = t;
+  o.textContent = t;
+  typeSelect.appendChild(o);
+});
+
+/* Render sites */
+var searchInput = document.getElementById("search");
+var sitesList = document.getElementById("sites-list");
+var resultsCount = document.getElementById("results-count");
+
+function renderSites() {
+  var term = searchInput.value.toLowerCase().trim();
+  var county = countySelect.value;
+  var stype = typeSelect.value;
+
+  var filtered = SITES.filter(function(s) {
+    if (county && s.county !== county) return false;
+    if (stype && s.type !== stype) return false;
+    if (term) {
+      var haystack = (s.name + " " + s.org + " " + s.address + " " + s.services).toLowerCase();
+      if (haystack.indexOf(term) === -1) return false;
+    }
+    return true;
+  });
+
+  resultsCount.textContent = "Showing " + filtered.length + " of " + SITES.length + " sites";
+
+  if (filtered.length === 0) {
+    sitesList.textContent = "";
+    var msg = document.createElement("div");
+    msg.className = "no-results";
+    msg.textContent = "No sites match your search.";
+    sitesList.appendChild(msg);
+    return;
+  }
+
+  // Build DOM nodes for safe rendering
+  var frag = document.createDocumentFragment();
+  var lastCounty = "";
+  filtered.forEach(function(s) {
+    if (s.county !== lastCounty) {
+      lastCounty = s.county;
+      var divider = document.createElement("div");
+      divider.className = "county-divider";
+      divider.textContent = s.county + " County";
+      frag.appendChild(divider);
+    }
+
+    var card = document.createElement("div");
+    card.className = "card";
+
+    // Header row: name + badge
+    var hdr = document.createElement("div");
+    hdr.className = "card-header";
+    var h3 = document.createElement("h3");
+    h3.textContent = s.name;
+    var badge = document.createElement("span");
+    badge.className = "badge " + badgeClass(s.type);
+    badge.textContent = s.type;
+    hdr.appendChild(h3);
+    hdr.appendChild(badge);
+    card.appendChild(hdr);
+
+    // Org
+    var org = document.createElement("div");
+    org.className = "org";
+    org.textContent = s.org;
+    card.appendChild(org);
+
+    // Address
+    var addrDiv = document.createElement("div");
+    addrDiv.className = "meta";
+    addrDiv.appendChild(document.createTextNode("\uD83D\uDCCD "));
+    var addrLink = document.createElement("a");
+    addrLink.href = mapsHref(s.address);
+    addrLink.target = "_blank";
+    addrLink.rel = "noopener";
+    addrLink.textContent = s.address;
+    addrDiv.appendChild(addrLink);
+    card.appendChild(addrDiv);
+
+    // Phone
+    var phoneDiv = document.createElement("div");
+    phoneDiv.className = "meta";
+    phoneDiv.appendChild(document.createTextNode("\uD83D\uDCDE "));
+    var phoneLink = document.createElement("a");
+    phoneLink.href = phoneHref(s.phone);
+    phoneLink.textContent = s.phone;
+    phoneDiv.appendChild(phoneLink);
+    card.appendChild(phoneDiv);
+
+    // Website
+    if (s.website) {
+      var webDiv = document.createElement("div");
+      webDiv.className = "meta";
+      webDiv.appendChild(document.createTextNode("\uD83C\uDF10 "));
+      var webLink = document.createElement("a");
+      webLink.href = websiteHref(s.website);
+      webLink.target = "_blank";
+      webLink.rel = "noopener";
+      webLink.textContent = s.website;
+      webDiv.appendChild(webLink);
+      card.appendChild(webDiv);
+    }
+
+    // Services
+    if (s.services) {
+      var svcDiv = document.createElement("div");
+      svcDiv.className = "services";
+      svcDiv.textContent = s.services;
+      card.appendChild(svcDiv);
+    }
+
+    frag.appendChild(card);
+  });
+
+  sitesList.textContent = "";
+  sitesList.appendChild(frag);
+}
+
+var debounceTimer;
+searchInput.addEventListener("input", function() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(renderSites, 150);
+});
+countySelect.addEventListener("change", renderSites);
+typeSelect.addEventListener("change", renderSites);
+
+renderSites();
+
+/* Render orgs table */
+(function() {
+  var tbody = document.querySelector("#orgs-table tbody");
+  var frag = document.createDocumentFragment();
+  ORGS.forEach(function(o) {
+    var tr = document.createElement("tr");
+
+    var td1 = document.createElement("td");
+    td1.textContent = o.id;
+    tr.appendChild(td1);
+
+    var td2 = document.createElement("td");
+    td2.textContent = o.name;
+    tr.appendChild(td2);
+
+    var td3 = document.createElement("td");
+    td3.textContent = o.ceo;
+    tr.appendChild(td3);
+
+    var td4 = document.createElement("td");
+    var a4 = document.createElement("a");
+    a4.href = mapsHref(o.address);
+    a4.target = "_blank";
+    a4.rel = "noopener";
+    a4.textContent = o.address;
+    td4.appendChild(a4);
+    tr.appendChild(td4);
+
+    var td5 = document.createElement("td");
+    var a5 = document.createElement("a");
+    a5.href = phoneHref(o.phone);
+    a5.textContent = o.phone;
+    td5.appendChild(a5);
+    tr.appendChild(td5);
+
+    var td6 = document.createElement("td");
+    if (o.website) {
+      var a6 = document.createElement("a");
+      a6.href = websiteHref(o.website);
+      a6.target = "_blank";
+      a6.rel = "noopener";
+      a6.textContent = o.website;
+      td6.appendChild(a6);
+    }
+    tr.appendChild(td6);
+
+    frag.appendChild(tr);
+  });
+  tbody.appendChild(frag);
+})();
+
+/* Render summary table */
+(function() {
+  var tbody = document.querySelector("#summary-table tbody");
+  var tfoot = document.querySelector("#summary-table tfoot tr");
+  var frag = document.createDocumentFragment();
+  var totals = { main: 0, satellite: 0, school: 0, mobile: 0, total: 0 };
+  SUMMARY.forEach(function(r) {
+    var tr = document.createElement("tr");
+    var fields = [r.county, r.main, r.satellite, r.school, r.mobile, r.total];
+    fields.forEach(function(v) {
+      var td = document.createElement("td");
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    frag.appendChild(tr);
+    totals.main += r.main;
+    totals.satellite += r.satellite;
+    totals.school += r.school;
+    totals.mobile += r.mobile;
+    totals.total += r.total;
+  });
+  tbody.appendChild(frag);
+
+  var footFrag = document.createDocumentFragment();
+  ["Total", totals.main, totals.satellite, totals.school, totals.mobile, totals.total].forEach(function(v) {
+    var td = document.createElement("td");
+    td.textContent = v;
+    footFrag.appendChild(td);
+  });
+  tfoot.appendChild(footFrag);
+})();
+</script>
+</body>
+</html>
